@@ -7,7 +7,7 @@ summary: "How I built, chose Go for, and dogfooded Stenopad v0.1.0, a Unix-style
 draft: false
 ---
 
-I kept dozens of Chrome tabs open for weeks because I wanted to read them later. At the same time, my AI coding agents worked inside short-lived chat threads instead of on a shared scratchpad. I built **Stenopad** (`steno`) to solve both problems with one local tool.
+I kept dozens of Chrome tabs open for weeks because I wanted to read them later. At the same time, my AI coding agents worked inside short-lived chat threads instead of on a shared scratchpad. I built **[Stenopad](https://github.com/tohweizhong/stenopad)** (`steno`) to solve both problems with one local tool.
 
 ![Stenopad two-pane browser workspace showing Markdown todos on the left and saved link chips on the right](/images/stenopad-v0-1-0.png)
 
@@ -46,13 +46,13 @@ I compared TypeScript (Node and Bun), Python (`uv`), Rust, C, and Go before writ
 Building and packaging `v0.1.0` as my first open-source tool taught me four practical lessons:
 
 - **`//go:embed` plus `os.DirFS` for fast frontend iteration:** In production, `steno` serves the vanilla HTML/CSS/JS assets embedded inside the binary with zero Node build pipeline. In development, setting `STENOPAD_DEV_WEB=internal/web/assets` swaps the same `fs.FS` handler to `os.DirFS`, so UI edits appear on `Cmd+R` without rebuilding Go.
-- **Cross-compiled releases with GoReleaser:** With `CGO_ENABLED=0`, a single Linux GitHub Actions runner builds macOS, Linux, and Windows binaries whenever I push a version tag (`v0.1.0`). I wrote a companion DevOps post covering the full GitHub Actions CI, GoReleaser, Dependabot, and Git email privacy pipeline.
+- **Cross-compiled releases with GoReleaser:** With `CGO_ENABLED=0`, a single Linux GitHub Actions runner builds macOS, Linux, and Windows binaries whenever I push a version tag (`v0.1.0`). I wrote a [companion DevOps post](/posts/github-actions-ci-goreleaser-go-cli/) covering the full GitHub Actions CI, GoReleaser, Dependabot, and Git email privacy pipeline.
 - **First-user onboarding matters early:** Switching `go.mod` to `github.com/tohweizhong/stenopad`, adding an MIT `LICENSE`, and embedding `SKILL.md` for `steno install-skill` turned a multi-step clone-and-build flow into a two-command install.
 - **Test releases while private:** Cutting `v0.1.0` on a private GitHub repository tested CI and GoReleaser end to end before flipping the repository public.
 
 ## Building with Spec Kit
 
-Before writing Go code, I used GitHub Spec Kit (`specify init --here --integration agy`) to structure `v0.1.0`:
+Before writing Go code, I used [GitHub Spec Kit](https://github.com/github/spec-kit) (`specify init --here --integration agy`) to structure `v0.1.0`:
 
 1. **Constitution:** Locked in six rules covering plain-text storage, atomic writes, loopback-only binding, minimal dependencies, and race-detector tests.
 2. **Specification and clarification:** Resolved five design questions before coding, including foreground server reuse on port `7337` and clickable Preview checkboxes.

@@ -7,7 +7,7 @@ summary: "Walkthrough of CI, GoReleaser cross-compilation, govulncheck, Dependab
 draft: false
 ---
 
-While preparing **Stenopad** (`v0.1.0`) as my first open-source Go project, I built a small DevOps pipeline from scratch on GitHub. This post walks through the exact YAML files I wrote, why each piece exists, and the email privacy surprise I caught before publishing.
+While preparing **[Stenopad](https://github.com/tohweizhong/stenopad)** ([v0.1.0 build log](/posts/shipping-stenopad-v0-1-0/)) as my first open-source Go project, I built a small DevOps pipeline from scratch on GitHub. This post walks through the exact YAML files I wrote, why each piece exists, and the email privacy surprise I caught before publishing.
 
 ## Pipeline Overview
 
