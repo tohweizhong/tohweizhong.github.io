@@ -99,6 +99,20 @@ The **`deploy` job** runs after `build` succeeds:
 1. Target the `github-pages` environment so GitHub tracks deployment history and displays the live URL.
 2. Publish the uploaded artifact with `actions/deploy-pages@v4`.
 
+## First real CI catch
+
+The first push to `main` failed in the `build` job after 8 seconds:
+
+![GitHub Actions build failure displaying the removed languageCode config key and skipped deploy job](/images/first-ci-catch.jpg)
+
+```text
+ERROR deprecated: project config key languageCode was deprecated in Hugo v0.158.0 and subsequently removed. Use locale instead.
+```
+
+Because `deploy` specifies `needs: build`, GitHub Actions skipped the `deploy` job automatically. The broken configuration never reached production.
+
+Replacing `languageCode = "en-us"` with `locale = "en-us"` in `hugo.toml` fixed the error. Pinning `HUGO_VERSION: 0.173.1` in `.github/workflows/deploy.yml` also ensured the exact same Hugo version ran on every build.
+
 ## What comes next
 
 With the baseline workflow in place, I plan to add three DevOps upgrades:
