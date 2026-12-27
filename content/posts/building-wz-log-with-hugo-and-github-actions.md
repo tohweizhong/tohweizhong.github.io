@@ -1,6 +1,7 @@
 ---
 title: "Building wz.log with Hugo, GitHub Pages, and GitHub Actions"
 date: 2026-12-27T20:25:00+08:00
+location: "Singapore"
 tags: ["devops", "github-actions"]
 summary: "How I built wz.log with Hugo, GitHub Pages, and GitHub Actions as a first DevOps workflow exercise."
 draft: false

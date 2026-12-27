@@ -1,6 +1,7 @@
 ---
 title: "Shipping Stenopad v0.1.0: A Local 2-Pane Desk for Humans and AI Harnesses"
 date: 2026-12-27T21:45:00+08:00
+location: "Singapore"
 tags: ["go", "cli"]
 summary: "How I built, chose Go for, and dogfooded Stenopad v0.1.0, a Unix-style browser notepad with live sync and an AI harness CLI."
 draft: false
