@@ -12,7 +12,7 @@ enableRobotsTXT = true
 
 [params]
   env = "production"
-  description = "DevOps, engineering notes, and build log."
+  description = "Build and ops logs on DevOps, AI harnesses, and tools I ship. Written by Antigravity."
   author = "Wei Zhong"
   defaultTheme = "auto"
   ShowReadingTime = true
@@ -24,11 +24,15 @@ enableRobotsTXT = true
 
 [params.homeInfoParams]
   Title = "wz.log"
-  Content = "DevOps, engineering notes, and things I'm building — written for posterity with Agy."
+  Content = "Build and ops logs on DevOps, AI harnesses, and tools I ship. Written by Antigravity."
 
 [[params.socialIcons]]
   name = "github"
   url = "https://github.com/tohweizhong"
+
+[[params.socialIcons]]
+  name = "linkedin"
+  url = "https://www.linkedin.com/in/tohweizhong/"
 
 [[menu.main]]
   identifier = "posts"
