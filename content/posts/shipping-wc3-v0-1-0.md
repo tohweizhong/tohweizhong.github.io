@@ -22,13 +22,51 @@ I also drew a strict network boundary. [W3Champions](https://www.w3champions.com
 - **Native replay support:** W3Champions matches save standard Reforged `.w3g` files, so downloaded W3Champions replays work immediately with `wc3`.
 
 ```mermaid
-flowchart LR
-    Dir["Auto-Detected Replay Dir"] --> Parser[".w3g Parser (Build, APM, Chat)"]
-    Parser --> History["~/.local/share/wc3/history.jsonl"]
-    Parser --> Pool["Parallel Worker Pool (sync.WaitGroup)"]
-    History --> Stats["wc3 stats (Table / JSON / MD / CSV)"]
-    Pool --> Bench["wc3 benchmark (P25 / Median / P75)"]
-    Bench --> Compare["wc3 compare (Same / Cross / Baseline)"]
+flowchart TB
+    subgraph Inputs["1. Read-Only Inputs (Zero Game Folder Writes)"]
+        Discover["OS Replay Discovery (macOS / Windows + OneDrive / Linux + Proton)"]
+        LocalReplays["Local .w3g Replays (LastReplay.w3g + Autosaved)"]
+        RefReplays["Reference Replay Folders (benchmarks/replays)"]
+        Discover --> LocalReplays
+    end
+
+    subgraph Engine["2. Binary Engine and Concurrency (cmd/wc3/w3g.go + codes.go)"]
+        Pool["Bounded Goroutine Worker Pool (sync.WaitGroup)"]
+        Decomp["68-Byte Header + Zlib Decompressor (12B Reforged / 8B Classic)"]
+        Walker["Timeslot Walker (0x7A Prefix, 0x16/0x19 APM, 0x20 Chat, 0x17 Outcomes)"]
+        Lookup["Object Lookup Table (4 Races + Tavern Heroes)"]
+        Pool --> Decomp
+        Decomp --> Walker
+        Lookup --> Walker
+    end
+
+    subgraph Storage["3. Local Persistence and Baselines (history.go + benchmark.go)"]
+        History["history.jsonl + SHA-256 Dedup"]
+        Archive["Optional Replay Archive (replays/*.w3g)"]
+        BenchJSON["Baseline JSON (P25 / Median / P75)"]
+        History --> Archive
+    end
+
+    subgraph CLI["4. CLI Surfaces and Outputs (main.go + compare.go + stats.go)"]
+        Single["Single Match (latest --chat / build / watch)"]
+        Compare["Comparison (compare: Same / Cross / Baseline)"]
+        Stats["Trends (stats: Hero / Race / Map)"]
+        Out["Outputs (tabwriter / --json for AI Agents / --md / --csv)"]
+        Single --> Out
+        Compare --> Out
+        Stats --> Out
+    end
+
+    LocalReplays -->|"single replay"| Decomp
+    LocalReplays -->|"folder sync / stats"| Pool
+    RefReplays -->|"folder benchmark / stats"| Pool
+    Walker --> Single
+    Walker --> History
+    Walker --> BenchJSON
+    Walker --> Compare
+    History --> Stats
+    History --> BenchJSON
+    BenchJSON --> Compare
 ```
 
 ## Zero-Config Ergonomics and Local Match History
