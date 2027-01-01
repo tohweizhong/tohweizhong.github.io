@@ -22,19 +22,21 @@ Antigravity acts as an MCP client and as an ACP server (`agy acp`), not as an AC
 
 ```mermaid
 flowchart TB
-    subgraph Default["Default Ecosystem Role (Antigravity as Spoke)"]
+    subgraph Default["Default Role: Antigravity as Spoke"]
         Editor["Zed / JetBrains (ACP Client)"]
         AgySpoke["agy acp (ACP Server)"]
         Editor -->|"ACP over stdio"| AgySpoke
     end
 
-    subgraph Flipped["Hub Architecture (Antigravity as Control Plane)"]
-        AgyHub["Antigravity (MCP Client / Shell Driver)"]
-        Bridge["ACP Client Bridge (CLI or MCP Server)"]
+    subgraph Flipped["Hub Role: Antigravity as Control Plane"]
+        AgyHub["Antigravity (Shell / MCP Client)"]
+        Bridge["ACP Client Bridge (CLI / MCP)"]
         Workers["opencode acp / pi-acp (ACP Servers)"]
         AgyHub -->|"CLI or MCP"| Bridge
         Bridge -->|"ACP over stdio"| Workers
     end
+
+    Default ~~~ Flipped
 ```
 
 Keeping Antigravity as the hub separates responsibilities cleanly. Antigravity owns planning, human review, Workspace tools, and governance. External ACP workers run open-weight or self-hosted models, handle second-opinion code reviews, and run parallel side-by-side bake-offs.
@@ -72,23 +74,26 @@ Then I ran four tests directly from Antigravity.
 flowchart TB
     subgraph InAgySandbox["Path 1: Inside Antigravity Sandbox"]
         AgySbx["Antigravity Terminal Sandbox"]
-        FailStart["Blocked on Startup (EPERM on $HOME + No Network)"]
+        FailStart["Blocked on Startup (EPERM + No Net)"]
         AgySbx --> FailStart
     end
 
-    subgraph Unsandboxed["Path 2: Bypass Sandbox with --approve-reads"]
+    subgraph Unsandboxed["Path 2: Bypass + --approve-reads"]
         Bypass1["Antigravity BypassSandbox"]
-        Exposed["Host Exposed (opencode wrote forbidden.txt + ran uname -a)"]
+        Exposed["Host Exposed (Wrote File + Ran Shell)"]
         Bypass1 --> Exposed
     end
 
-    subgraph OSSandbox["Path 3: Bypass Sandbox + OS Sandbox"]
+    subgraph OSSandbox["Path 3: Bypass + OS Sandbox"]
         Bypass2["Antigravity BypassSandbox"]
-        Kernel["sandbox-exec (macOS) / bwrap (Linux)"]
-        Protected["Host Protected (Kernel blocked writes + ~/.ssh reads)"]
+        Kernel["sandbox-exec / bwrap"]
+        Protected["Host Protected (Kernel Blocked Both)"]
         Bypass2 --> Kernel
         Kernel --> Protected
     end
+
+    InAgySandbox ~~~ Unsandboxed
+    Unsandboxed ~~~ OSSandbox
 ```
 
 Here is the trimmed macOS Seatbelt profile that blocked writes and credential reads during the test:
@@ -123,24 +128,24 @@ The architecture splits the Go core from the Antigravity integration layer so ea
 flowchart TB
     subgraph ControlPlane["Control Plane"]
         User["User"]
-        AGY["Antigravity (agy App / CLI + Plugin SKILL.md)"]
+        AGY["Antigravity + Plugin SKILL.md"]
     end
 
     subgraph Core["acpbox Go Binary"]
         CLI["acpbox CLI (--json)"]
-        Daemon["Local Unix-Socket Daemon"]
-        Workspace["Workspace Manager (worktree / local clone)"]
-        Policy["ACP Policy Engine + JSONL Audit Log"]
+        Daemon["Unix-Socket Daemon"]
+        Workspace["Workspace Manager"]
+        Policy["Policy + JSONL Audit"]
     end
 
-    subgraph Isolation["OS Sandbox and Host Proxy"]
-        Sandbox["OS Sandbox (sandbox-exec / bwrap)"]
-        Proxy["Host LLM Egress Proxy"]
+    subgraph Isolation["OS Sandbox and Proxy"]
+        Sandbox["sandbox-exec / bwrap"]
+        Proxy["Host LLM Proxy"]
     end
 
     subgraph Workers["External ACP Workers"]
-        OpenCode["opencode acp (Slot A)"]
-        Pi["pi-acp (Slot B)"]
+        OpenCode["opencode acp"]
+        Pi["pi-acp"]
     end
 
     User --> AGY
@@ -184,18 +189,20 @@ For strictly sandboxed runs and side-by-side bake-offs, `acpbox` defaults to [`g
 ```mermaid
 flowchart TB
     subgraph Worktree["git worktree (Shared .git Metadata)"]
-        WTDir["Worktree Folder (.git file pointer)"]
+        WTDir["Worktree (.git file pointer)"]
         MainWT["Main Repo (.git/ + hooks)"]
-        WTDir -->|"points back to parent"| MainWT
+        WTDir -->|"points to parent"| MainWT
     end
 
-    subgraph LocalClone["git clone --local --no-hardlinks (Isolated)"]
+    subgraph LocalClone["git clone --local --no-hardlinks"]
         MainLC["Main Repo (.git/)"]
-        CloneA["Bake-Off Slot A (own .git/)"]
-        CloneB["Bake-Off Slot B (own .git/)"]
-        MainLC -.->|"offline copy at start"| CloneA
-        MainLC -.->|"offline copy at start"| CloneB
+        CloneA["Slot A (own .git/)"]
+        CloneB["Slot B (own .git/)"]
+        MainLC -.->|"offline copy"| CloneA
+        MainLC -.->|"offline copy"| CloneB
     end
+
+    Worktree ~~~ LocalClone
 ```
 
 ### Three-Tier Sandboxing with `bwrap` and a Host Proxy
@@ -228,20 +235,19 @@ Because `--unshare-all` cuts network access, Phase 3 adds a host-side LLM egress
 
 ```mermaid
 sequenceDiagram
-    participant AGY as Antigravity (agy)
-    participant Daemon as acpbox Daemon (Host)
-    participant Worker as opencode acp (bwrap --unshare-net)
-    participant Proxy as Host LLM Egress Proxy
-    participant LLM as Approved Model Endpoint
+    participant AGY as agy
+    participant Host as acpbox (Host)
+    participant Worker as Worker (bwrap)
+    participant LLM as LLM API
 
-    AGY->>Daemon: acpbox prompt session-1 "Fix cache"
-    Daemon->>Worker: ACP session/prompt (stdio)
-    Worker->>Proxy: Model request over Unix socket (no API key)
-    Proxy->>LLM: HTTPS request + injected auth header
-    LLM-->>Proxy: Model response
-    Proxy-->>Worker: Streamed response
-    Worker-->>Daemon: ACP session/update + end_turn
-    Daemon-->>AGY: Clean summary + diff stat
+    AGY->>Host: acpbox prompt
+    Host->>Worker: ACP session/prompt
+    Worker->>Host: Request via Unix socket
+    Host->>LLM: HTTPS + API key
+    LLM-->>Host: Response
+    Host-->>Worker: Streamed tokens
+    Worker-->>Host: ACP end_turn
+    Host-->>AGY: Summary + diff
 ```
 
 ### Enterprise Antigravity Plugin Governance
