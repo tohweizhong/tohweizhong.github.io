@@ -2,7 +2,7 @@
 title: "Auditing Always-On Context and Prompt Caching in Antigravity"
 date: 2026-12-27T22:46:00+08:00
 location: "Singapore"
-tags: ["antigravity"]
+tags: ["antigravity", "mcp", "cli"]
 summary: "How Google Antigravity budgets always-on context, handles implicit prompt caching, and how I built a token-first audit skill wired through skills.json."
 draft: false
 ---
@@ -16,19 +16,25 @@ I built [**`inspect-agy-setup`**](https://github.com/tohweizhong/agent-skills/tr
 Antigravity separates customizations into distinct budgets so one bulky file does not crowd out the whole session.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph AlwaysOn["Always-On Prefix (Every Turn)"]
-        Rules["Rules: GEMINI.md / AGENTS.md (20k tok budget)"]
-        Stubs["Skill Stubs: name + description (20k tok budget)"]
-        MCP["MCP Tool Schemas (every connected server)"]
+        Rules["Rules: GEMINI.md / AGENTS.md (20k tok)"]
+        Stubs["Skill Stubs: name + description (20k tok)"]
+        MCP["MCP Tool Schemas"]
     end
+
+    Cache["Implicit Prefix Cache"]
+
     subgraph OnDemand["On-Demand (0 Tokens Until Triggered)"]
         Bodies["Full SKILL.md Bodies + references/"]
     end
-    Rules --> Cache["Implicit Prefix Cache"]
+
+    Model["Gemini Model Turn"]
+
+    Rules --> Cache
     Stubs --> Cache
     MCP --> Cache
-    Cache --> Model["Gemini Model Turn"]
+    Cache --> Model
     Bodies -.->|"loaded when activated"| Model
 ```
 

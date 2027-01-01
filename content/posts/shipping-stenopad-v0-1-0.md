@@ -2,7 +2,7 @@
 title: "Shipping Stenopad v0.1.0: A Local 2-Pane Desk for Humans and AI Harnesses"
 date: 2026-12-27T21:45:00+08:00
 location: "Singapore"
-tags: ["go", "cli"]
+tags: ["go", "cli", "antigravity"]
 summary: "How I built, chose Go for, and dogfooded Stenopad v0.1.0, a Unix-style browser notepad with live sync and an AI harness CLI."
 draft: false
 ---
@@ -20,13 +20,26 @@ Most note apps grow into nested wikis, and most tab managers ignore notes and te
 - **Compose with external tools:** Every tab is a plain file. Any AI harness (Antigravity, Claude Code, Codex, or Cursor) works with Stenopad through the `steno` CLI and a bundled `SKILL.md`.
 
 ```mermaid
-flowchart LR
-    Human["Human"] --> Browser["Browser UI (127.0.0.1:7337)"]
-    Browser <-->|"HTTP JSON + SSE"| Server["steno open (Go server)"]
-    Server -->|"atomic temp-file rename"| Files["Tab files (~/.stenopad/tabs/*.md)"]
-    Files -->|"fsnotify (100ms debounce)"| Server
-    Harness["AI Harness / Terminal"] --> CLI["steno CLI"]
-    CLI -->|"direct atomic read/write"| Files
+flowchart TB
+    subgraph WebPath["Browser Workflow"]
+        Human["Human"]
+        Browser["Browser UI (127.0.0.1:7337)"]
+        Server["steno open (Go Server)"]
+        Human --> Browser
+        Browser <-->|"HTTP JSON + SSE"| Server
+    end
+
+    subgraph CLIPath["Agent and Terminal Workflow"]
+        Harness["AI Harness / Terminal"]
+        CLI["steno CLI"]
+        Harness --> CLI
+    end
+
+    Files["Tab Files (~/.stenopad/tabs/*.md)"]
+
+    Server -->|"atomic rename"| Files
+    Files -.->|"fsnotify (100ms)"| Server
+    CLI -->|"atomic read / write"| Files
 ```
 
 The browser connects to `steno open` over `127.0.0.1:7337` and receives live updates through Server-Sent Events (SSE). The other CLI commands (`steno tabs`, `steno read`, `steno append`, `steno link`) read and write the tab files directly without requiring `steno open` to run. When `steno open` runs, its watcher detects those file changes and updates the open browser tab in under one second.

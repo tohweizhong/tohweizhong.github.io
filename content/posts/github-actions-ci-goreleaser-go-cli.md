@@ -2,7 +2,7 @@
 title: "First-Time Go DevOps: GitHub Actions CI, GoReleaser, Dependabot, and Git Email Privacy"
 date: 2026-12-27T21:50:00+08:00
 location: "Singapore"
-tags: ["devops", "github-actions", "go"]
+tags: ["devops", "github-actions", "go", "cli"]
 summary: "Walkthrough of CI, GoReleaser cross-compilation, govulncheck, Dependabot, and Git email privacy from shipping my first Go CLI release."
 draft: false
 ---

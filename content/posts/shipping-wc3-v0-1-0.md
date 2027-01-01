@@ -2,7 +2,7 @@
 title: "Shipping wc3 v0.1.0: Open-Sourcing a Warcraft III Replay CLI in Go"
 date: 2026-12-31T22:46:31+08:00
 location: "Singapore"
-tags: ["go", "cli", "github-actions"]
+tags: ["go", "cli", "github-actions", "devops"]
 summary: "How I turned wc3 into a public Go CLI with auto-detection, match history, benchmarks, APM, stats, and automated v0.1.0 releases."
 draft: false
 ---

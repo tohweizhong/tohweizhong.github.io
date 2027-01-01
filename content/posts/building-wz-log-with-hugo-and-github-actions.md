@@ -16,7 +16,7 @@ GitHub Pages serves static HTML and CSS files. GitHub Actions builds those files
 Browsers render HTML, not raw Markdown. A **Static Site Generator (SSG)** sits in the middle and converts Markdown files into a static site:
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["content/posts/*.md"] --> B["Hugo (GitHub Actions)"]
     B --> C["public/ (HTML, CSS, RSS)"]
     C --> D["GitHub Pages"]
