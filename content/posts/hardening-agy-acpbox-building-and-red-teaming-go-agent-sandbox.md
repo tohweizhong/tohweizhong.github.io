@@ -4,7 +4,7 @@ date: 2027-01-02T09:30:00+08:00
 location: "Singapore"
 tags: ["antigravity", "go", "cli", "acp", "github-actions", "devops"]
 summary: "How I built agy-acpbox in Go, ran three AI red-team rounds across 62 issues and PRs, and spotted the audit fatigue inflection point."
-draft: true
+draft: false
 ---
 
 In [Designing agy-acpbox: Steering Sandboxed ACP Coding Agents from Antigravity](/posts/designing-agy-acpbox-steering-sandboxed-acp-agents/), I tested agent-side permission flags and wrote `docs/DESIGN.md` before writing Go code. That post ended right as a Remote Antigravity session prepared to build Phase 1.
